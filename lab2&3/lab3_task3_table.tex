@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{rlccccccc}
+    \toprule
+    \# & Model & Accuracy & Precision & Recall & F1 & AUC & FP & FN \\
+    \midrule
+    1 & Decision Tree & 0.9996 & 0.9998 & 0.9994 & 0.9996 & 1.0000 & 8 & 22 \\
+    2 & K-Nearest Neighbours & 0.9995 & 0.9997 & 0.9994 & 0.9996 & 0.9999 & 10 & 22 \\
+    3 & Gradient Boosting & 0.9994 & 0.9998 & 0.9992 & 0.9995 & 1.0000 & 7 & 32 \\
+    4 & AdaBoost & 0.9993 & 0.9996 & 0.9991 & 0.9994 & 1.0000 & 14 & 33 \\
+    5 & MLP & 0.9942 & 0.9904 & 0.9995 & 0.9949 & 0.9999 & 374 & 20 \\
+    6 & CNN & 0.9942 & 0.9903 & 0.9995 & 0.9949 & 0.9999 & 375 & 20 \\
+    7 & Gaussian Naive Bayes & 0.9814 & 0.9686 & 0.9996 & 0.9839 & 0.9837 & 1{,}245 & 14 \\
+    8 & LSTM & 0.9781 & 0.9630 & 0.9997 & 0.9810 & 0.9921 & 1{,}475 & 10 \\
+    9 & SVM (RBF kernel) & 0.9753 & 0.9583 & 0.9999 & 0.9787 & 0.9949 & 1{,}670 & 4 \\
+    10 & Logistic Regression & 0.9687 & 0.9480 & 0.9996 & 0.9731 & 0.9909 & 2{,}107 & 14 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparison of all models on the test set (67{,}714 flows), sorted by F1.}
+  \label{tab:all-models}
+\end{table}

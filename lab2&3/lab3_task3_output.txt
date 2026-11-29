@@ -1,0 +1,19 @@
+Loading Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv ...
+Retraining decision tree and logistic regression (Lab 2 models) ...
+
+COMPARISON OF ALL MODELS (sorted by F1, then AUC)
+                   Model          Family Accuracy Precision Recall     F1    AUC  False alarms (FP)  Missed attacks (FN)
+1          Decision Tree      Classic ML   0.9996    0.9998 0.9994 0.9996 1.0000                  8                   22
+2   K-Nearest Neighbours      Classic ML   0.9995    0.9997 0.9994 0.9996 0.9999                 10                   22
+3      Gradient Boosting      Classic ML   0.9994    0.9998 0.9992 0.9995 1.0000                  7                   32
+4               AdaBoost      Classic ML   0.9993    0.9996 0.9991 0.9994 1.0000                 14                   33
+5                    MLP  Neural network   0.9942    0.9904 0.9995 0.9949 0.9999                374                   20
+6                    CNN  Neural network   0.9942    0.9903 0.9995 0.9949 0.9999                375                   20
+7   Gaussian Naive Bayes      Classic ML   0.9814    0.9686 0.9996 0.9839 0.9837               1245                   14
+8                   LSTM  Neural network   0.9781    0.9630 0.9997 0.9810 0.9921               1475                   10
+9       SVM (RBF kernel)      Classic ML   0.9753    0.9583 0.9999 0.9787 0.9949               1670                    4
+10   Logistic Regression      Classic ML   0.9687    0.9480 0.9996 0.9731 0.9909               2107                   14
+
+Saved lab3_task3_comparison.csv and lab3_task3_table.tex
+Saved lab3_task3_roc.png
+Saved lab3_task3_roc_zoom.png

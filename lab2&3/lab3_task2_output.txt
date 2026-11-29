@@ -1,0 +1,141 @@
+Loading Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv ...
+Training flows: 157997   Test flows: 67714   Features: 20
+
+============================================================
+MLP
+Model: "MLP"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                   │ (None, 64)             │         1,344 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout (Dropout)               │ (None, 64)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (Dense)                 │ (None, 32)             │         2,080 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_2 (Dense)                 │ (None, 1)              │            33 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 3,457 (13.50 KB)
+ Trainable params: 3,457 (13.50 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/10
+556/556 - 1s - 2ms/step - accuracy: 0.9187 - loss: 0.1933 - val_accuracy: 0.9779 - val_loss: 0.0797
+Epoch 2/10
+556/556 - 1s - 1ms/step - accuracy: 0.9793 - loss: 0.0724 - val_accuracy: 0.9791 - val_loss: 0.0664
+Epoch 3/10
+556/556 - 1s - 1ms/step - accuracy: 0.9805 - loss: 0.0608 - val_accuracy: 0.9806 - val_loss: 0.0561
+Epoch 4/10
+556/556 - 1s - 1ms/step - accuracy: 0.9822 - loss: 0.0515 - val_accuracy: 0.9820 - val_loss: 0.0457
+Epoch 5/10
+556/556 - 1s - 1ms/step - accuracy: 0.9860 - loss: 0.0426 - val_accuracy: 0.9871 - val_loss: 0.0370
+Epoch 6/10
+556/556 - 1s - 1ms/step - accuracy: 0.9915 - loss: 0.0364 - val_accuracy: 0.9939 - val_loss: 0.0329
+Epoch 7/10
+556/556 - 1s - 1ms/step - accuracy: 0.9933 - loss: 0.0331 - val_accuracy: 0.9939 - val_loss: 0.0296
+Epoch 8/10
+556/556 - 1s - 1ms/step - accuracy: 0.9937 - loss: 0.0320 - val_accuracy: 0.9939 - val_loss: 0.0289
+Epoch 9/10
+556/556 - 1s - 1ms/step - accuracy: 0.9938 - loss: 0.0313 - val_accuracy: 0.9939 - val_loss: 0.0295
+Epoch 10/10
+556/556 - 1s - 1ms/step - accuracy: 0.9939 - loss: 0.0304 - val_accuracy: 0.9939 - val_loss: 0.0289
+Accuracy 0.9942 | Precision 0.9904 | Recall 0.9995 | F1 0.9949
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[28932   374]
+ [   20 38388]]
+Epochs: 10   Training: 6.4 s   Prediction: 0.1 s
+
+============================================================
+LSTM
+Model: "LSTM"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ lstm (LSTM)                     │ (None, 64)             │        16,896 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_1 (Dropout)             │ (None, 64)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_3 (Dense)                 │ (None, 32)             │         2,080 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_4 (Dense)                 │ (None, 1)              │            33 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 19,009 (74.25 KB)
+ Trainable params: 19,009 (74.25 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/10
+556/556 - 8s - 14ms/step - accuracy: 0.8715 - loss: 0.2473 - val_accuracy: 0.9410 - val_loss: 0.1599
+Epoch 2/10
+556/556 - 7s - 13ms/step - accuracy: 0.9548 - loss: 0.1444 - val_accuracy: 0.9632 - val_loss: 0.1132
+Epoch 3/10
+556/556 - 8s - 14ms/step - accuracy: 0.9541 - loss: 0.1339 - val_accuracy: 0.9635 - val_loss: 0.1121
+Epoch 4/10
+556/556 - 8s - 15ms/step - accuracy: 0.9753 - loss: 0.0844 - val_accuracy: 0.9761 - val_loss: 0.0780
+Epoch 5/10
+556/556 - 7s - 13ms/step - accuracy: 0.8310 - loss: 0.2955 - val_accuracy: 0.8139 - val_loss: 0.2846
+Epoch 6/10
+556/556 - 7s - 13ms/step - accuracy: 0.9630 - loss: 0.1082 - val_accuracy: 0.9690 - val_loss: 0.0968
+Epoch 7/10
+556/556 - 7s - 13ms/step - accuracy: 0.9498 - loss: 0.1237 - val_accuracy: 0.9697 - val_loss: 0.0866
+Accuracy 0.9781 | Precision 0.9630 | Recall 0.9997 | F1 0.9810
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[27831  1475]
+ [   10 38398]]
+Epochs: 7   Training: 52.3 s   Prediction: 1.2 s
+
+============================================================
+CNN
+Model: "CNN"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ conv1d (Conv1D)                 │ (None, 20, 32)         │           128 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv1d_1 (Conv1D)               │ (None, 20, 64)         │         6,208 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling1d (MaxPooling1D)    │ (None, 10, 64)         │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ flatten (Flatten)               │ (None, 640)            │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_5 (Dense)                 │ (None, 64)             │        41,024 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_2 (Dropout)             │ (None, 64)             │             0 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (Dense)                 │ (None, 1)              │            65 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+ Total params: 47,425 (185.25 KB)
+ Trainable params: 47,425 (185.25 KB)
+ Non-trainable params: 0 (0.00 B)
+Epoch 1/10
+556/556 - 3s - 5ms/step - accuracy: 0.9523 - loss: 0.1246 - val_accuracy: 0.9752 - val_loss: 0.0744
+Epoch 2/10
+556/556 - 2s - 4ms/step - accuracy: 0.9797 - loss: 0.0688 - val_accuracy: 0.9794 - val_loss: 0.0675
+Epoch 3/10
+556/556 - 2s - 4ms/step - accuracy: 0.9814 - loss: 0.0585 - val_accuracy: 0.9893 - val_loss: 0.0474
+Epoch 4/10
+556/556 - 2s - 4ms/step - accuracy: 0.9907 - loss: 0.0378 - val_accuracy: 0.9937 - val_loss: 0.0297
+Epoch 5/10
+556/556 - 2s - 4ms/step - accuracy: 0.9938 - loss: 0.0319 - val_accuracy: 0.9939 - val_loss: 0.0294
+Epoch 6/10
+556/556 - 2s - 4ms/step - accuracy: 0.9940 - loss: 0.0305 - val_accuracy: 0.9939 - val_loss: 0.0296
+Epoch 7/10
+556/556 - 2s - 4ms/step - accuracy: 0.9940 - loss: 0.0295 - val_accuracy: 0.9939 - val_loss: 0.0282
+Epoch 8/10
+556/556 - 2s - 4ms/step - accuracy: 0.9939 - loss: 0.0292 - val_accuracy: 0.9939 - val_loss: 0.0278
+Epoch 9/10
+556/556 - 2s - 4ms/step - accuracy: 0.9939 - loss: 0.0287 - val_accuracy: 0.9939 - val_loss: 0.0283
+Epoch 10/10
+556/556 - 2s - 4ms/step - accuracy: 0.9939 - loss: 0.0281 - val_accuracy: 0.9939 - val_loss: 0.0280
+Accuracy 0.9942 | Precision 0.9903 | Recall 0.9995 | F1 0.9949
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[28931   375]
+ [   20 38388]]
+Epochs: 10   Training: 23.5 s   Prediction: 0.4 s
+
+============================================================
+COMPARISON (sorted by F1)
+Model Accuracy Precision Recall     F1  False alarms (FP)  Missed attacks (FN)  Epochs  Parameters  Train time (s)  Predict time (s)
+  MLP   0.9942    0.9904 0.9995 0.9949                374                   20      10        3457             6.4               0.1
+  CNN   0.9942    0.9903 0.9995 0.9949                375                   20      10       47425            23.5               0.4
+ LSTM   0.9781    0.9630 0.9997 0.9810               1475                   10       7       19009            52.3               1.2
+
+Saved lab3_task2_results.csv and lab3_task2_scores.csv (for the ROC curves in Task 3)
+Saved lab3_task2_training_curves.png

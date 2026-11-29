@@ -1,0 +1,12 @@
+services:
+  nginx-server:
+    image: nginx
+    ports:
+      - "8080:80"
+  apache-server:
+    image: httpd
+    ports:
+      - "8081:80"
+  client:
+    image: alpine
+    command: sleep infinity

@@ -1,0 +1,54 @@
+Loading Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv ...
+Training flows: 157997   Test flows: 67714   Features: 20
+
+============================================================
+GAUSSIAN NAIVE BAYES
+Accuracy 0.9814 | Precision 0.9686 | Recall 0.9996 | F1 0.9839
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[28061  1245]
+ [   14 38394]]
+Training: 0.0 s   Prediction: 0.0 s
+
+============================================================
+GRADIENT BOOSTING
+Accuracy 0.9994 | Precision 0.9998 | Recall 0.9992 | F1 0.9995
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[29299     7]
+ [   32 38376]]
+Training: 16.4 s   Prediction: 0.1 s
+
+============================================================
+ADABOOST
+Accuracy 0.9993 | Precision 0.9996 | Recall 0.9991 | F1 0.9994
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[29292    14]
+ [   33 38375]]
+Training: 7.7 s   Prediction: 0.3 s
+
+============================================================
+K-NEAREST NEIGHBOURS
+Accuracy 0.9995 | Precision 0.9997 | Recall 0.9994 | F1 0.9996
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[29296    10]
+ [   22 38386]]
+Training: 0.0 s   Prediction: 13.5 s
+
+============================================================
+SVM (RBF KERNEL)
+(trained on a stratified sample of 20000 flows)
+Accuracy 0.9753 | Precision 0.9583 | Recall 0.9999 | F1 0.9787
+Confusion matrix [rows = real, cols = predicted] (0=BENIGN, 1=DDoS):
+[[27636  1670]
+ [    4 38404]]
+Training: 1.0 s   Prediction: 4.4 s
+
+============================================================
+COMPARISON (sorted by F1)
+               Model Accuracy Precision Recall     F1  False alarms (FP)  Missed attacks (FN)  Train time (s)  Predict time (s)
+K-Nearest Neighbours   0.9995    0.9997 0.9994 0.9996                 10                   22             0.0              13.5
+   Gradient Boosting   0.9994    0.9998 0.9992 0.9995                  7                   32            16.4               0.1
+            AdaBoost   0.9993    0.9996 0.9991 0.9994                 14                   33             7.7               0.3
+Gaussian Naive Bayes   0.9814    0.9686 0.9996 0.9839               1245                   14             0.0               0.0
+    SVM (RBF kernel)   0.9753    0.9583 0.9999 0.9787               1670                    4             1.0               4.4
+
+Saved lab3_task1_results.csv and lab3_task1_scores.csv (for the ROC curves in Task 3)

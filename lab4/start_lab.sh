@@ -1,0 +1,34 @@
+#!/bin/bash
+cd ~/lab4
+
+# 1. remove any leftovers from yesterday
+sudo bpftool net detach xdpgeneric dev veth0 2>/dev/null
+sudo rm -rf /sys/fs/bpf/ddos_prog /sys/fs/bpf/ddos_maps
+sudo xdp-filter unload veth0 2>/dev/null
+sudo ip netns del test 2>/dev/null
+sudo ip link del veth0 2>/dev/null
+pkill -f "http.server 8000" 2>/dev/null
+
+# 2. virtual network
+sudo ip netns add test
+sudo ip link add veth0 type veth peer name veth1
+sudo ip link set veth1 netns test
+sudo ip addr add 10.0.0.1/24 dev veth0
+sudo ip link set veth0 up
+sudo ip netns exec test ip addr add 10.0.0.2/24 dev veth1
+sudo ip netns exec test ip link set veth1 up
+sudo ip netns exec test ip link set lo up
+
+# 3. your XDP program + maps
+sudo mkdir -p /sys/fs/bpf/ddos_maps
+sudo bpftool prog load xdp_ddos_filter.o /sys/fs/bpf/ddos_prog type xdp pinmaps /sys/fs/bpf/ddos_maps
+sudo bpftool net attach xdpgeneric pinned /sys/fs/bpf/ddos_prog dev veth0
+
+# 4. web server for the normal traffic
+nohup python3 -m http.server 8000 --bind 10.0.0.1 >/dev/null 2>&1 &
+sleep 1
+
+# 5. checks
+ip link show veth0 | grep -o "xdpgeneric"
+sudo ls /sys/fs/bpf/ddos_maps
+ping -c 2 10.0.0.2

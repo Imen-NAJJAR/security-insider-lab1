@@ -1,0 +1,12 @@
+# datasets and captures
+*.pcap
+*ISCX*.csv
+*_Flow.csv
+# python environments and caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+# editor files
+.vscode/
+*.swp
