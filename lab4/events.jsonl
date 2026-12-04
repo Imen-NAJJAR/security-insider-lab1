@@ -1,0 +1,19 @@
+{"type": "start", "model": "decision_tree", "csv": "/home/ubuntu/CICFlowMeter/data/daily/2026-12-04_Flow.csv", "demo_ip": null, "strikes": 3, "ts": 1796400860.022736}
+{"type": "start", "model": "decision_tree", "csv": "/home/ubuntu/CICFlowMeter/data/daily/2026-12-04_Flow.csv", "demo_ip": "10.0.0.2", "strikes": 1, "ts": 1796401103.4838595}
+{"type": "block", "ip": "10.0.0.2", "by": "dashboard", "ts": 1796401206.9706378}
+{"type": "unblock", "ip": "10.0.0.2", "by": "dashboard", "ts": 1796401376.6289592}
+{"type": "start", "model": "decision_tree", "csv": "/home/ubuntu/CICFlowMeter/data/daily/2026-12-04_Flow.csv", "demo_ip": "10.0.0.2", "strikes": 1, "ts": 1796401964.3373313}
+{"type": "flow", "src": "10.0.0.2", "sport": "44116", "dst": "10.0.0.1", "dport": "8000", "proto": "6", "label": "DDoS", "demo": true, "ms": 5.7, "strikes": 1, "ts": 1796401997.7993908}
+{"type": "block", "ip": "10.0.0.2", "by": "classifier", "ts": 1796402026.0036507}
+{"type": "flow", "src": "10.0.0.2", "sport": "44132", "dst": "10.0.0.1", "dport": "8000", "proto": "6", "label": "DDoS", "demo": true, "ms": 5.3, "strikes": 2, "ts": 1796402026.0091221}
+{"type": "block", "ip": "10.0.0.2", "by": "classifier", "ts": 1796402026.0174887}
+{"type": "flow", "src": "10.0.0.2", "sport": "44148", "dst": "10.0.0.1", "dport": "8000", "proto": "6", "label": "DDoS", "demo": true, "ms": 5.3, "strikes": 3, "ts": 1796402026.0230117}
+{"type": "block", "ip": "10.0.0.2", "by": "classifier", "ts": 1796402026.031485}
+{"type": "flow", "src": "10.0.0.2", "sport": "44154", "dst": "10.0.0.1", "dport": "8000", "proto": "6", "label": "DDoS", "demo": true, "ms": 5.9, "strikes": 4, "ts": 1796402026.0376036}
+{"type": "block", "ip": "10.0.0.2", "by": "classifier", "ts": 1796402026.0459938}
+{"type": "flow", "src": "10.0.0.2", "sport": "44160", "dst": "10.0.0.1", "dport": "8000", "proto": "6", "label": "DDoS", "demo": true, "ms": 5.4, "strikes": 5, "ts": 1796402026.0516098}
+{"type": "block", "ip": "10.0.0.2", "by": "classifier", "ts": 1796402026.0602646}
+{"type": "flow", "src": "10.0.0.1", "sport": "5353", "dst": "224.0.0.251", "dport": "5353", "proto": "17", "label": "BENIGN", "demo": false, "ms": 10.8, "strikes": 0, "ts": 1796402182.1114447}
+{"type": "unblock", "ip": "10.0.0.2", "by": "dashboard", "ts": 1796402437.791097}
+{"type": "flow", "src": "10.0.0.2", "sport": "52796", "dst": "10.0.0.1", "dport": "8000", "proto": "6", "label": "DDoS", "demo": true, "ms": 14.3, "strikes": 6, "ts": 1796402489.2159562}
+{"type": "block", "ip": "10.0.0.2", "by": "classifier", "ts": 1796402489.2353108}

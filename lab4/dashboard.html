@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DDoS Guard - real-time cycle</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1d2433; --muted: #6b7385; --line: #e3e6ec;
+    --ok: #1f8a5b; --ok-bg: #e5f5ed; --bad: #c0392b; --bad-bg: #fbe9e7;
+    --demo: #9a6700; --demo-bg: #fff4d6; --accent: #2f5bd3; --accent-bg: #e8eefc;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--ink); color: #fff; padding: 16px 28px;
+           display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: .2px; }
+  header p { margin: 2px 0 0; color: #b9c0cf; font-size: 13px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+          background: #2c3447; color: #dfe4ee; display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #8a93a6; }
+  .dot.on { background: #3ddc84; } .dot.off { background: #ff6b5b; } .dot.idle { background: #f2c14e; }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 28px 40px; }
+  .note { background: var(--accent-bg); color: #24438f; border-radius: 10px; padding: 10px 14px;
+          font-size: 13px; margin-bottom: 18px; }
+  .errors { background: var(--bad-bg); color: var(--bad); border-radius: 10px; padding: 10px 14px;
+            font-size: 13px; margin-bottom: 18px; display: none; font-family: var(--mono); }
+
+  /* pipeline */
+  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 18px; }
+  .stage { background: var(--card); border: 1px solid var(--line); padding: 14px 16px; position: relative; }
+  .stage:first-child { border-radius: 12px 0 0 12px; }
+  .stage:last-child { border-radius: 0 12px 12px 0; }
+  .stage + .stage { border-left: none; }
+  .stage:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%;
+          width: 16px; height: 16px; background: var(--card); border-top: 1px solid var(--line);
+          border-right: 1px solid var(--line); transform: translateY(-50%) rotate(45deg); z-index: 1; }
+  .stage .step { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; }
+  .stage .name { font-weight: 650; margin: 2px 0; }
+  .stage .where { color: var(--muted); font-size: 12.5px; }
+  .stage .live { margin-top: 8px; font-family: var(--mono); font-size: 13px; }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .label { color: var(--muted); font-size: 12.5px; }
+  .kpi .value { font-size: 26px; font-weight: 680; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { color: var(--muted); font-size: 12px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; }
+  .card h2 small { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .side { display: flex; flex-direction: column; gap: 18px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 6px 8px;
+       border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); }
+  td { padding: 7px 8px; border-bottom: 1px solid #f0f1f4; white-space: nowrap; }
+  td.mono, .mono { font-family: var(--mono); font-size: 12.5px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { max-height: 470px; overflow-y: auto; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 650; }
+  .badge.benign { background: var(--ok-bg); color: var(--ok); }
+  .badge.ddos { background: var(--bad-bg); color: var(--bad); }
+  .badge.demo { background: var(--demo-bg); color: var(--demo); margin-left: 4px; }
+  tr.fresh td { animation: flash 1.6s ease-out; }
+  @keyframes flash { from { background: #fff6c8; } to { background: transparent; } }
+  .empty { color: var(--muted); padding: 18px 8px; text-align: center; }
+
+  .counters div { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #f0f1f4; }
+  .counters div:last-child { border-bottom: none; }
+  .counters span:last-child { font-family: var(--mono); font-weight: 650; }
+  .blocked-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0;
+                 border-bottom: 1px solid #f0f1f4; }
+  button { font: inherit; font-size: 12.5px; font-weight: 600; border-radius: 8px; padding: 6px 12px; cursor: pointer;
+           border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button:hover { border-color: #c5cad4; }
+  button.danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+  form { display: flex; gap: 8px; margin-top: 12px; }
+  input { flex: 1; font: inherit; font-family: var(--mono); font-size: 13px; padding: 6px 10px;
+          border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+  .msg { font-size: 12.5px; margin-top: 8px; min-height: 18px; }
+  .msg.err { color: var(--bad); } .msg.ok { color: var(--ok); }
+  .activity li { padding: 6px 0; border-bottom: 1px solid #f0f1f4; font-size: 12.5px; list-style: none; }
+  .activity { margin: 0; padding: 0; }
+  .activity .t { color: var(--muted); font-family: var(--mono); margin-right: 6px; }
+  @media (max-width: 980px) {
+    .pipeline, .kpis { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .stage:not(:last-child)::after { display: none; }
+    .stage, .stage + .stage { border: 1px solid var(--line); border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>DDoS Guard &middot; real-time detection and XDP filtering</h1>
+    <p>Capture &rarr; CICFlowMeter &rarr; Decision Tree (user space) &rarr; XDP blocklist (kernel)</p>
+  </div>
+  <div class="pills">
+    <span class="pill"><span class="dot" id="xdp-dot"></span><span id="xdp-text">XDP: ...</span></span>
+    <span class="pill"><span class="dot" id="ctl-dot"></span><span id="ctl-text">Controller: ...</span></span>
+    <span class="pill"><span class="dot" id="srv-dot"></span><span id="clock">--:--:--</span></span>
+  </div>
+</header>
+
+<main>
+  <div class="note">Test traffic is normal traffic only (no attack tools). Rows marked <b>DEMO</b> are detections
+    forced with <span class="mono">--demo-ip</span> to show the filtering stage.</div>
+  <div class="errors" id="errors"></div>
+
+  <section class="pipeline">
+    <div class="stage"><div class="step">1 &middot; Capture</div><div class="name">Packets</div>
+      <div class="where">interface <span class="mono" id="iface">veth0</span></div>
+      <div class="live" id="p-capture">&ndash;</div></div>
+    <div class="stage"><div class="step">2 &middot; Flowmeter</div><div class="name">CICFlowMeter</div>
+      <div class="where">packets &rarr; flow features</div>
+      <div class="live" id="p-flows">&ndash;</div></div>
+    <div class="stage"><div class="step">3 &middot; Classifier</div><div class="name" id="p-model">Decision Tree</div>
+      <div class="where">user space, 20 features</div>
+      <div class="live" id="p-verdicts">&ndash;</div></div>
+    <div class="stage"><div class="step">4 &middot; Filter</div><div class="name">XDP blocklist</div>
+      <div class="where">kernel, driver hook</div>
+      <div class="live" id="p-drops">&ndash;</div></div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">Flows classified</div><div class="value" id="k-flows">0</div><div class="sub">since log start</div></div>
+    <div class="kpi"><div class="label">Benign</div><div class="value" id="k-benign" style="color:var(--ok)">0</div><div class="sub" id="k-benign-pct">&nbsp;</div></div>
+    <div class="kpi"><div class="label">Flagged DDoS</div><div class="value" id="k-ddos" style="color:var(--bad)">0</div><div class="sub" id="k-demo">&nbsp;</div></div>
+    <div class="kpi"><div class="label">Blocked IPs</div><div class="value" id="k-blocked">0</div><div class="sub">in kernel map</div></div>
+    <div class="kpi"><div class="label">Decision time</div><div class="value" id="k-ms">&ndash;</div><div class="sub">avg of last 50 flows</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Live flows <small id="last-flow">waiting for flows&hellip;</small></h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Verdict</th><th style="text-align:right">Decision</th></tr></thead>
+          <tbody id="flows"><tr><td colspan="6" class="empty">No flows yet. Start CICFlowMeter on veth0 and send some curl requests.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Kernel blocklist <small>XDP map</small></h2>
+        <div id="blocked"><div class="empty">No blocked IPs</div></div>
+        <form id="block-form">
+          <input id="block-ip" placeholder="10.0.0.2" autocomplete="off">
+          <button class="danger" type="submit">Block</button>
+        </form>
+        <div class="msg" id="action-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>XDP counters <small>packets, all CPUs</small></h2>
+        <div class="counters">
+          <div><span>Passed</span><span id="c-pass">&ndash;</span></div>
+          <div><span>Dropped (blocklist)</span><span id="c-dropb">&ndash;</span></div>
+          <div><span>Dropped (rate limit)</span><span id="c-dropr">&ndash;</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Activity</h2>
+        <ul class="activity" id="activity"><li class="empty">Nothing yet</li></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const PROTO = { "6": "TCP", "17": "UDP" };
+let seenFlows = new Set(), firstLoad = true;
+
+const fmtTime = ts => new Date(ts * 1000).toLocaleTimeString([], { hour12: false });
+const n = v => (v === undefined || v === null) ? "–" : Number(v).toLocaleString();
+
+function el(tag, attrs = {}, ...children) {      // build DOM safely (no innerHTML with data)
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of children) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+}
+
+function renderFlows(flows) {
+  const body = $("flows");
+  if (!flows.length) return;
+  body.replaceChildren(...flows.map(f => {
+    const id = f.ts + f.src + f.sport;
+    const fresh = !firstLoad && !seenFlows.has(id);
+    seenFlows.add(id);
+    const verdict = el("td", {},
+      el("span", { class: "badge " + (f.label === "DDoS" ? "ddos" : "benign") }, f.label),
+      ...(f.demo ? [el("span", { class: "badge demo" }, "DEMO")] : []));
+    return el("tr", { class: fresh ? "fresh" : "" },
+      el("td", { class: "mono" }, fmtTime(f.ts)),
+      el("td", { class: "mono" }, `${f.src}:${f.sport}`),
+      el("td", { class: "mono" }, `${f.dst}:${f.dport}`),
+      el("td", {}, PROTO[f.proto] || f.proto),
+      verdict,
+      el("td", { class: "num mono" }, `${Number(f.ms).toFixed(1)} ms`));
+  }));
+}
+
+function renderBlocked(ips) {
+  const box = $("blocked");
+  if (!ips.length) { box.replaceChildren(el("div", { class: "empty" }, "No blocked IPs")); return; }
+  box.replaceChildren(...ips.map(ip => el("div", { class: "blocked-row" },
+    el("span", { class: "mono" }, ip),
+    el("button", { onclick: () => act("unblock", ip) }, "Unblock"))));
+}
+
+function renderActivity(items) {
+  const ul = $("activity");
+  if (!items.length) { ul.replaceChildren(el("li", { class: "empty" }, "Nothing yet")); return; }
+  ul.replaceChildren(...items.map(a => {
+    let text;
+    if (a.type === "start") text = `Controller started (model ${a.model}${a.demo_ip ? ", demo IP " + a.demo_ip : ""}, strikes ${a.strikes})`;
+    else text = `${a.ip} ${a.type === "block" ? "blocked" : "unblocked"} by ${a.by}`;
+    return el("li", {}, el("span", { class: "t" }, fmtTime(a.ts)), text);
+  }));
+}
+
+async function refresh() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    $("srv-dot").className = "dot on";
+    $("clock").textContent = fmtTime(s.now);
+    $("iface").textContent = s.iface;
+
+    $("xdp-dot").className = "dot " + (s.xdp_attached ? "on" : "off");
+    $("xdp-text").textContent = `XDP on ${s.iface}: ${s.xdp_attached ? "attached" : "not attached"}`;
+
+    const age = s.last_flow_ts ? Math.round(s.now - s.last_flow_ts) : null;
+    $("ctl-dot").className = "dot " + (!s.controller ? "off" : (age !== null && age < 60 ? "on" : "idle"));
+    $("ctl-text").textContent = !s.controller ? "Controller: not started" :
+      (age === null ? "Controller: waiting for flows" : `Last flow ${age}s ago`);
+    $("last-flow").textContent = s.flows.length ? `newest first · showing ${s.flows.length}` : "waiting for flows…";
+    if (s.controller) $("p-model").textContent = s.controller.model.replace("_", " ").replace(/^\w/, c => c.toUpperCase());
+
+    const t = s.totals, st = s.stats;
+    $("k-flows").textContent = n(t.flows);
+    $("k-benign").textContent = n(t.benign);
+    $("k-benign-pct").textContent = t.flows ? `${(100 * t.benign / t.flows).toFixed(1)} % of flows` : " ";
+    $("k-ddos").textContent = n(t.ddos);
+    $("k-demo").textContent = t.demo ? `${t.demo} forced (demo)` : "real detections";
+    $("k-blocked").textContent = n(s.blocked.length);
+    $("k-ms").textContent = s.avg_ms === null ? "–" : `${s.avg_ms} ms`;
+
+    const kernelSeen = (st.pass || 0) + (st.drop_blocklist || 0) + (st.drop_ratelimit || 0);
+    $("p-capture").textContent = `${n(kernelSeen)} packets seen by XDP`;
+    $("p-flows").textContent = `${n(t.flows)} TCP/UDP flows`;
+    $("p-verdicts").textContent = `${n(t.benign)} benign · ${n(t.ddos)} DDoS`;
+    $("p-drops").textContent = `${n((st.drop_blocklist || 0) + (st.drop_ratelimit || 0))} packets dropped`;
+    $("c-pass").textContent = n(st.pass);
+    $("c-dropb").textContent = n(st.drop_blocklist);
+    $("c-dropr").textContent = n(st.drop_ratelimit);
+
+    renderFlows(s.flows);
+    renderBlocked(s.blocked);
+    renderActivity(s.activity);
+    const errs = $("errors");
+    errs.style.display = s.errors.length ? "block" : "none";
+    errs.textContent = s.errors.join("  |  ");
+    firstLoad = false;
+  } catch (e) {
+    $("srv-dot").className = "dot off";
+    $("clock").textContent = "dashboard offline";
+  }
+}
+
+async function act(action, ip) {
+  const msg = $("action-msg");
+  try {
+    const r = await (await fetch(`/api/${action}`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ip }) })).json();
+    msg.className = "msg " + (r.ok ? "ok" : "err");
+    msg.textContent = r.message;
+  } catch (e) { msg.className = "msg err"; msg.textContent = "Request failed"; }
+  refresh();
+}
+
+$("block-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const ip = $("block-ip").value.trim();
+  if (ip) act("block", ip);
+  $("block-ip").value = "";
+});
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>
