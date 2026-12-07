@@ -1,0 +1,131 @@
+
+===== 0. clean up and build the test bed =====
+
+Usage: xdp-filter unload [options] <ifname>
+Use --help (or -h) to see full option list.
+veth0@if9        UP             10.0.0.1/24 fe80::9c73:f1ff:fe2a:57a2/64 
+veth1@if10       UP             10.0.0.2/24 fe80::9094:7aff:fe26:894c/64 
+2 packets transmitted, 2 received, 0% packet loss, time 1012ms
+rtt min/avg/max/mdev = 0.333/0.581/0.830/0.248 ms
+
+===== 1. xdp-filter load (default policy allow) and status =====
+CURRENT XDP-FILTER STATUS:
+
+Aggregate per-action statistics:
+  XDP_ABORTED                                   0 pkts           0 KiB
+  XDP_DROP                                      0 pkts           0 KiB
+  XDP_PASS                                      0 pkts           0 KiB
+
+Loaded on interfaces:
+                                           Enabled features
+xdpfilt_alw_all
+  veth0 (skb mode)                         tcp,udp,ipv6,ipv4,ethernet,allow
+
+Filtered ports:
+                                           Mode             Hit counter
+
+Filtered IP addresses:
+                                           Mode             Hit counter
+
+Filtered MAC addresses:
+                                           Mode             Hit counter
+
+
+===== 2. block one source IP: xdp-filter ip 10.0.0.2 --mode src =====
+3 packets transmitted, 0 received, 100% packet loss, time 2079ms
+
+Filtered IP addresses:
+                                           Mode             Hit counter
+  10.0.0.2                                 src              3
+
+Filtered MAC addresses:
+
+===== 3. remove the rule (-r): traffic passes again =====
+3 packets transmitted, 3 received, 0% packet loss, time 2043ms
+rtt min/avg/max/mdev = 0.036/0.124/0.252/0.092 ms
+
+===== 4. block a destination port: xdp-filter port 8000 (ping still works) =====
+curl http_code=000
+curl exit: 28
+2 packets transmitted, 2 received, 0% packet loss, time 1049ms
+rtt min/avg/max/mdev = 0.095/0.173/0.251/0.078 ms
+Filtered ports:
+                                           Mode             Hit counter
+  8000                                     dst,tcp,udp      3
+
+Filtered IP addresses:
+curl http_code=200
+curl exit: 0
+
+===== 5. block a MAC address: xdp-filter ether <MAC of veth1> --mode src =====
+veth1 MAC = 92:94:7a:26:89:4c
+2 packets transmitted, 0 received, 100% packet loss, time 1048ms
+
+
+===== 6. xdp-filter poll: live counters while 10.0.0.2 is blocked =====
+Period of 0.251832s ending at 1796657072.251387
+XDP_DROP               9 pkts (         4 pps)           0 KiB (     0 Mbits/s)
+XDP_PASS              13 pkts (         0 pps)           1 KiB (     0 Mbits/s)
+XDP_TX                 0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+XDP_REDIRECT           0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+
+Period of 1.002773s ending at 1796657073.254155
+XDP_DROP              11 pkts (         2 pps)           0 KiB (     0 Mbits/s)
+XDP_PASS              13 pkts (         0 pps)           1 KiB (     0 Mbits/s)
+XDP_TX                 0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+XDP_REDIRECT           0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+
+Period of 1.003455s ending at 1796657074.257620
+XDP_DROP              13 pkts (         2 pps)           1 KiB (     0 Mbits/s)
+XDP_PASS              14 pkts (         1 pps)           1 KiB (     0 Mbits/s)
+XDP_TX                 0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+XDP_REDIRECT           0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+
+Period of 1.006437s ending at 1796657075.264105
+XDP_DROP              14 pkts (         1 pps)           1 KiB (     0 Mbits/s)
+XDP_PASS              14 pkts (         0 pps)           1 KiB (     0 Mbits/s)
+XDP_TX                 0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+XDP_REDIRECT           0 pkts (         0 pps)           0 KiB (     0 Mbits/s)
+
+
+===== 7. xdpdump -D: interfaces and attached XDP programs =====
+Interface        Prio  Program name      Mode     ID   Tag               Chain actions
+--------------------------------------------------------------------------------------
+lo                     <No XDP program loaded!>
+eth0                   <No XDP program loaded!>
+veth0                  xdp_dispatcher    skb      292  f040b5cd4a77ff79 
+ =>              10     xdpfilt_alw_all           301  8c18baf7e8ee1d20  XDP_PASS
+
+
+===== 8. xdpdump --rx-capture entry,exit: see the verdict of each packet =====
+listening on veth0, ingress XDP program ID 301 func xdpfilt_alw_all, capture mode entry/exit, capture size 262144 bytes
+1796657117.435065904: xdpfilt_alw_all()@entry: packet size 98 bytes on if_index 10, rx queue 0, id 1
+1796657117.435189279: xdpfilt_alw_all()@exit[DROP]: packet size 98 bytes on if_index 10, rx queue 0, id 1
+1796657118.473200775: xdpfilt_alw_all()@entry: packet size 98 bytes on if_index 10, rx queue 0, id 2
+1796657118.473368400: xdpfilt_alw_all()@exit[DROP]: packet size 98 bytes on if_index 10, rx queue 0, id 2
+
+4 packets captured
+0 packets dropped by perf ring
+
+===== 9. xdpdump -w: write a pcap and read it with tcpdump =====
+listening on veth0, ingress XDP program ID 301 func xdpfilt_alw_all, capture mode entry, capture size 262144 bytes
+
+3 packets captured
+0 packets dropped by perf ring
+15:25:22.439423 IP 10.0.0.2 > 10.0.0.1: ICMP echo request, id 347, seq 1, length 64
+15:25:23.455347 IP 10.0.0.2 > 10.0.0.1: ICMP echo request, id 347, seq 2, length 64
+15:25:24.476177 IP 10.0.0.2 > 10.0.0.1: ICMP echo request, id 347, seq 3, length 64
+
+===== 10. deny policy: only listed addresses pass (an allowlist) =====
+2 packets transmitted, 0 received, 100% packet loss, time 1001ms
+
+-- 10.0.0.2 allowlisted, ARP caches flushed: xdp-filter also checks the ARP sender IP, so ARP and ping pass
+2 packets transmitted, 2 received, 0% packet loss, time 1022ms
+rtt min/avg/max/mdev = 0.153/0.191/0.230/0.038 ms
+Aggregate per-action statistics:
+  XDP_ABORTED                                   0 pkts           0 KiB
+  XDP_DROP                                      3 pkts           0 KiB
+  XDP_PASS                                      3 pkts           0 KiB
+
+===== 11. clean up =====
+done

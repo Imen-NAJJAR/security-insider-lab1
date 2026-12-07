@@ -10,3 +10,6 @@ __pycache__/
 # editor files
 .vscode/
 *.swp
+
+# runtime event log of the dashboard/controller (a sample is committed as events_sample.jsonl)
+lab4/events.jsonl

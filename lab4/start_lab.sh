@@ -1,5 +1,5 @@
 #!/bin/bash
-cd ~/lab4
+cd "$(dirname "$0")"   # run from anywhere: ./start_lab.sh
 
 # 1. remove any leftovers from yesterday
 sudo bpftool net detach xdpgeneric dev veth0 2>/dev/null
