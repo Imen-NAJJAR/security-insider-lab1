@@ -78,6 +78,11 @@ xdp-filter ip 10.0.0.2 --mode src
 ip neigh flush dev veth0; in_ns ip neigh flush dev veth1
 echo "-- 10.0.0.2 allowlisted, ARP caches flushed: xdp-filter also checks the ARP sender IP, so ARP and ping pass"
 in_ns ping -c 2 -W 1 10.0.0.1 | tail -2
+echo "-- verdict trace with flushed ARP caches (42-byte packets = ARP, ethertype 0806)"
+ip neigh flush dev veth0; in_ns ip neigh flush dev veth1
+(sleep 1; in_ns ping -c 1 -W 1 10.0.0.1 >/dev/null) &
+timeout -s INT 4 stdbuf -oL xdpdump -i veth0 --rx-capture entry,exit -x 2>&1 | grep -E "@exit|0x0000" | awk 'NR%3!=0'
+wait
 xdp-filter status | sed -n '/Aggregate/,/XDP_PASS/p'
 
 step "11. clean up"

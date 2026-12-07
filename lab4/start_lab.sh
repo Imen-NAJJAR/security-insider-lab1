@@ -21,14 +21,17 @@ sudo ip netns exec test ip link set lo up
 
 # 3. your XDP program + maps
 sudo mkdir -p /sys/fs/bpf/ddos_maps
-sudo bpftool prog load xdp_ddos_filter.o /sys/fs/bpf/ddos_prog type xdp pinmaps /sys/fs/bpf/ddos_maps
-sudo bpftool net attach xdpgeneric pinned /sys/fs/bpf/ddos_prog dev veth0
+sudo bpftool prog load xdp_ddos_filter.o /sys/fs/bpf/ddos_prog type xdp pinmaps /sys/fs/bpf/ddos_maps \
+  || { echo "ERROR: loading xdp_ddos_filter.o failed"; exit 1; }
+sudo bpftool net attach xdpgeneric pinned /sys/fs/bpf/ddos_prog dev veth0 \
+  || { echo "ERROR: attaching the XDP program to veth0 failed"; exit 1; }
 
 # 4. web server for the normal traffic
 nohup python3 -m http.server 8000 --bind 10.0.0.1 >/dev/null 2>&1 &
 sleep 1
 
 # 5. checks
-ip link show veth0 | grep -o "xdpgeneric"
+ip link show veth0 | grep -o "xdpgeneric" || { echo "ERROR: no XDP program on veth0"; exit 1; }
+for m in blocklist rate_map stats; do sudo test -e /sys/fs/bpf/ddos_maps/$m || { echo "ERROR: map $m not pinned"; exit 1; }; done
 sudo ls /sys/fs/bpf/ddos_maps
 ping -c 2 10.0.0.2
