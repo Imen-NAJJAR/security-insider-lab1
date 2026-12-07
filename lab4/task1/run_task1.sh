@@ -7,6 +7,7 @@ set -u
 cd "$(dirname "$0")"
 OUT=output; mkdir -p "$OUT"
 step() { printf '\n===== %s =====\n' "$*"; }
+FAIL=0; expect() { [ "$1" = "$2" ] || { echo "UNEXPECTED: $3 (got $1, expected $2)"; FAIL=1; }; }
 in_ns() { ip netns exec test "$@"; }
 
 step "0. clean up and build the test bed"
@@ -36,11 +37,11 @@ in_ns ping -c 3 -W 1 10.0.0.1 | tail -2
 
 step "4. block a destination port: xdp-filter port 8000 (ping still works)"
 xdp-filter port 8000
-in_ns curl -s -m 3 -o /dev/null -w "curl http_code=%{http_code}\n" http://10.0.0.1:8000/; echo "curl exit: $?"
+in_ns curl -s -m 3 -o /dev/null -w "curl http_code=%{http_code}\n" http://10.0.0.1:8000/; rc=$?; echo "curl exit: $rc"; expect $rc 28 "port 8000 should be blocked"
 in_ns ping -c 2 -W 1 10.0.0.1 | tail -2
 xdp-filter status | sed -n '/Filtered ports/,/Filtered IP/p'
 xdp-filter port 8000 --remove
-in_ns curl -s -m 3 -o /dev/null -w "curl http_code=%{http_code}\n" http://10.0.0.1:8000/; echo "curl exit: $?"
+in_ns curl -s -m 3 -o /dev/null -w "curl http_code=%{http_code}\n" http://10.0.0.1:8000/; rc=$?; echo "curl exit: $rc"; expect $rc 0 "port 8000 should be open again"
 
 step "5. block a MAC address: xdp-filter ether <MAC of veth1> --mode src"
 MAC=$(in_ns cat /sys/class/net/veth1/address); echo "veth1 MAC = $MAC"
@@ -88,4 +89,5 @@ xdp-filter status | sed -n '/Aggregate/,/XDP_PASS/p'
 step "11. clean up"
 xdp-filter unload veth0
 ip netns del test; ip link del veth0 2>/dev/null; pkill -f "http.server 8000 --bind 10.0.0.1"
+[ $FAIL -eq 0 ] || { echo "FAILED: see UNEXPECTED lines above"; exit 1; }
 echo done
