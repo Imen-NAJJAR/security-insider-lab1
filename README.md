@@ -28,3 +28,15 @@ python3 lab3_task3.py   /path/to/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.cs
 ```
 
 Lab 4 reuses `ddos_model.joblib` (a copy is in `lab4/`).
+
+The model comparison cited in Reports 3 and 4 comes from the Report 3 run (same split and features, other machine).
+The scripts above, run again, give slightly different error counts (for example KNN 10 FP / 22 FN in
+`lab2_lab3/lab3_task3_comparison.csv`). The cited values are:
+
+| Model | F1 (%) | FP | FN | µs per flow |
+|---|---|---|---|---|
+| Decision Tree | 99.96 | 8 | 22 | 0.19 |
+| Gradient Boosting | 99.96 | 9 | 22 | 1.61 |
+| 1D-CNN | 99.95 | 8 | 33 | 31.1 |
+| KNN | 99.94 | 14 | 35 | 98.9 |
+| Logistic Regression | 97.31 | 2107 | 14 | 0.16 |

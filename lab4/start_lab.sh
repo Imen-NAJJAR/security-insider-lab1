@@ -7,7 +7,7 @@ sudo rm -rf /sys/fs/bpf/ddos_prog /sys/fs/bpf/ddos_maps
 sudo xdp-filter unload veth0 2>/dev/null
 sudo ip netns del test 2>/dev/null
 sudo ip link del veth0 2>/dev/null
-pkill -f "http.server 8000" 2>/dev/null
+pkill -f "http.server 8000 --bind 10.0.0.1" 2>/dev/null
 
 # 2. virtual network
 sudo ip netns add test
@@ -29,6 +29,7 @@ sudo bpftool net attach xdpgeneric pinned /sys/fs/bpf/ddos_prog dev veth0 \
 # 4. web server for the normal traffic
 nohup python3 -m http.server 8000 --bind 10.0.0.1 >/dev/null 2>&1 &
 sleep 1
+pgrep -f "http.server 8000 --bind 10.0.0.1" >/dev/null || { echo "ERROR: web server did not start"; exit 1; }
 
 # 5. checks
 ip link show veth0 | grep -o "xdpgeneric" || { echo "ERROR: no XDP program on veth0"; exit 1; }

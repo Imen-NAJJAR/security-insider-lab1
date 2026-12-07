@@ -11,7 +11,7 @@ in_ns() { ip netns exec test "$@"; }
 
 step "0. clean up and build the test bed"
 xdp-filter unload veth0 2>/dev/null
-ip netns del test 2>/dev/null; ip link del veth0 2>/dev/null; pkill -f "http.server 8000" 2>/dev/null
+ip netns del test 2>/dev/null; ip link del veth0 2>/dev/null; pkill -f "http.server 8000 --bind 10.0.0.1" 2>/dev/null
 ip netns add test
 ip link add veth0 type veth peer name veth1
 ip link set veth1 netns test
@@ -22,7 +22,7 @@ ip -br addr show veth0; in_ns ip -br addr show veth1
 in_ns ping -c 2 -W 1 10.0.0.1 | tail -2
 
 step "1. xdp-filter load (default policy allow) and status"
-xdp-filter load --mode skb veth0
+xdp-filter load --mode skb veth0 || { echo "ERROR: xdp-filter load failed"; exit 1; }
 xdp-filter status
 
 step "2. block one source IP: xdp-filter ip 10.0.0.2 --mode src"
@@ -72,7 +72,7 @@ tcpdump -nr "$OUT/xdpdump_capture.pcap" 2>/dev/null
 
 step "10. deny policy: only listed addresses pass (an allowlist)"
 xdp-filter unload veth0
-xdp-filter load --mode skb --policy deny veth0
+xdp-filter load --mode skb --policy deny veth0 || { echo "ERROR: xdp-filter load (deny) failed"; exit 1; }
 in_ns ping -c 2 -W 1 10.0.0.1 | tail -2
 xdp-filter ip 10.0.0.2 --mode src
 ip neigh flush dev veth0; in_ns ip neigh flush dev veth1
@@ -87,5 +87,5 @@ xdp-filter status | sed -n '/Aggregate/,/XDP_PASS/p'
 
 step "11. clean up"
 xdp-filter unload veth0
-ip netns del test; ip link del veth0 2>/dev/null; pkill -f "http.server 8000"
+ip netns del test; ip link del veth0 2>/dev/null; pkill -f "http.server 8000 --bind 10.0.0.1"
 echo done

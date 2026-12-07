@@ -19,7 +19,7 @@ All commands start from the **root of this repository** (`REPO=$(pwd)` after clo
 
 Where it was run: environment A, Ubuntu 22.04 LTS (x86-64) laptop, all four tasks (screenshots in the report).
 Environment B, Debian 13 in a privileged container on a Fedora CoreOS VM (kernel 7.1, aarch64): `task1/run_task1.sh`
-(its log is `task1/output/task1.log`) and `start_lab.sh`. Expected outputs below for Tasks 2-4 come from the A run.
+(its log is `task1/output/task1.log`) and `start_lab.sh` (log: `output/start_lab_B.log`). Expected outputs below for Tasks 2-4 come from the A run.
 
 ## 0. Requirements (Ubuntu 22.04)
 
@@ -150,6 +150,7 @@ The page reads the event log and the kernel maps (blocklist, counters). Block/Un
 To look at our recorded run, use a copy (Block/Unblock append to the event file):
 
 ```bash
+cd "$REPO/lab4"
 cp events_sample.jsonl /tmp/replay.jsonl && sudo python3 dashboard.py --events /tmp/replay.jsonl
 ```
 
