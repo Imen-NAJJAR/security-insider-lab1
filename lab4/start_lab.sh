@@ -1,7 +1,9 @@
 #!/bin/bash
 cd "$(dirname "$0")"   # run from anywhere: ./start_lab.sh
 
-# 1. remove any leftovers from yesterday
+# Sets up the Lab 4 Task 2 test bed and loads our XDP filter (see README.md, step 2a).
+
+# 1. remove leftovers from an earlier run
 sudo bpftool net detach xdpgeneric dev veth0 2>/dev/null
 sudo rm -rf /sys/fs/bpf/ddos_prog /sys/fs/bpf/ddos_maps
 sudo xdp-filter unload veth0 2>/dev/null
@@ -19,7 +21,7 @@ sudo ip netns exec test ip addr add 10.0.0.2/24 dev veth1
 sudo ip netns exec test ip link set veth1 up
 sudo ip netns exec test ip link set lo up
 
-# 3. your XDP program + maps
+# 3. load our XDP program, pin its maps, attach it to veth0 in generic (skb) mode
 sudo mkdir -p /sys/fs/bpf/ddos_maps
 sudo bpftool prog load xdp_ddos_filter.o /sys/fs/bpf/ddos_prog type xdp pinmaps /sys/fs/bpf/ddos_maps \
   || { echo "ERROR: loading xdp_ddos_filter.o failed"; exit 1; }

@@ -1,8 +1,21 @@
 # Lab 4: DDoS defense with eBPF/XDP, real-time detection, front end and containers
 
-Report: `G9.Report4.pdf` (submitted by e-mail). Everything below runs on Linux as a user with `sudo`.
-No attack tool is used anywhere: all traffic is `ping`, `curl` and normal HTTP.
-All commands start from the **root of this repository** (`REPO=$(pwd)` after cloning).
+Group 9: Imen Najjar and Mithulram Gunasekaran. Report: `G9.Report4.pdf` (sent by e-mail).
+
+What this folder shows:
+
+- **Task 1:** xdp-tools built from source, with the example commands of `xdp-filter` and `xdpdump` run on a small virtual network.
+- **Task 2:** the acceptable case of the lab sheet. CICFlowMeter turns packets into flows, our Lab 2 Decision Tree
+  classifies them in user space, and flagged sources are dropped in the kernel by our own XDP program.
+- **Task 3:** a web dashboard that shows the cycle live and can block or unblock an IP.
+- **Task 4:** Nginx, Apache and a client in Docker containers, first by hand and then with Compose.
+
+Everything runs on Linux as a user with `sudo`. No attack tool is used: all traffic is `ping`, `curl` and normal HTTP.
+
+```bash
+git clone https://github.com/Imen-NAJJAR/security-insider-lab1.git
+cd security-insider-lab1 && REPO=$(pwd)        # all commands below start from here
+```
 
 | File | Task | What it does |
 |---|---|---|

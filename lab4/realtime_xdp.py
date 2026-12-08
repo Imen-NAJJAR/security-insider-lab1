@@ -1,7 +1,15 @@
-"""realtime_xdp.py - real-time cycle: CICFlowMeter CSV -> classifier -> XDP blocklist
+"""realtime_xdp.py - Lab 4 Task 2: CICFlowMeter CSV -> classifier -> XDP blocklist
 
-Same behaviour as before, plus: every decision is appended to events.jsonl,
-which the Task 3 dashboard (dashboard.py) reads to show the live cycle.
+Follows the flow CSV that CICFlowMeter writes, classifies every new TCP/UDP flow
+with the Lab 2 model and, once a source has enough DDoS flows (--strikes), writes
+its IP into the pinned blocklist map of xdp_ddos_filter.o. From then on the XDP
+program drops that source's IPv4 packets.
+
+Every decision is also appended to events.jsonl, which the Task 3 dashboard
+(dashboard.py) reads to show the live cycle.
+
+    python3 realtime_xdp.py ~/CICFlowMeter/data/daily/ --model decision_tree
+    python3 realtime_xdp.py ~/CICFlowMeter/data/daily/ --demo-ip 10.0.0.2 --strikes 1   # forced, marked [DEMO forced]
 """
 import argparse, ipaddress, json, os, subprocess, time
 from collections import defaultdict

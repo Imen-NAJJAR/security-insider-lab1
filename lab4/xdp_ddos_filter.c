@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Lab 3 - Task 4: a small XDP filter against DDoS traffic
+ * (used unchanged in Lab 4: realtime_xdp.py fills the blocklist map)
  *
  * For every IPv4 packet that arrives on the interface, BEFORE the Linux network stack sees it:
  *   1. Blocklist  : if the source IP is in the map "blocklist"          -> XDP_DROP
